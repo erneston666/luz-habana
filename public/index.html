@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="es-CU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#10191d">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="description" content="Estado e historial de los circuitos eléctricos de La Habana según los avisos de la Empresa Eléctrica.">
+  <title>Luz Habana</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/icon-180.png">
+  <link rel="icon" href="/icon-192.png">
+  <link rel="stylesheet" href="/app.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <a class="brand" href="#resumen" aria-label="Luz Habana, resumen"><span class="brand-mark" aria-hidden="true">ϟ</span> Luz Habana</a>
+    <button class="quiet refresh" id="refresh" type="button"><span aria-hidden="true">↻</span> Actualizar</button>
+  </header>
+  <nav class="navigation" aria-label="Secciones">
+    <a href="#resumen" data-tab="resumen" aria-current="page">Resumen</a>
+    <a href="#mapa" data-tab="mapa">Mapa</a>
+    <a href="#solar" data-tab="solar">Solar</a>
+  </nav>
+
+  <main>
+    <div class="feed-note" id="feed-note" role="status">Consultando avisos de la Empresa Eléctrica…</div>
+    <section data-view="resumen" id="resumen" aria-labelledby="main-title">
+      <div class="section-head">
+        <div><p class="eyebrow">Empresa Eléctrica de La Habana</p><h1 id="main-title">Estado del circuito</h1></div>
+        <button class="quiet" type="button" data-search>Elegir circuito</button>
+      </div>
+      <div class="dashboard">
+        <div class="main-column">
+          <article class="status-card" id="status-card" data-state="unknown">
+            <div class="card-top">
+              <p class="circuit-label" id="circuit-label">Circuito de ejemplo</p>
+              <button class="save" id="favorite" type="button" aria-pressed="false"><span aria-hidden="true">☆</span> Guardar</button>
+            </div>
+            <div class="state">
+              <div class="state-symbol" aria-hidden="true"><span>ϟ</span></div>
+              <div><h2 id="state-title">Consultando…</h2><p id="state-time"></p></div>
+            </div>
+            <div class="card-bottom">
+              <div><strong id="circuit-code">L317</strong> <span id="circuit-town">Playa</span></div>
+              <a id="latest-source" target="_blank" rel="noopener" hidden>Ver aviso original</a>
+            </div>
+          </article>
+          <p id="circuit-description" class="description" hidden></p>
+          <div id="advisories" class="advisories" hidden></div>
+
+          <section class="panel" aria-labelledby="history-title">
+            <div class="panel-head"><h2 id="history-title">Historial</h2><div class="segments" aria-label="Período"><button id="day-range" type="button" aria-pressed="true">24 h</button><button id="week-range" type="button" aria-pressed="false">7 días</button></div></div>
+            <div id="timeline"></div>
+            <div class="legend"><span><i class="on"></i> Con luz</span><span><i class="off"></i> Sin luz</span><span><i class="unknown"></i> Sin datos</span></div>
+            <div id="duration" class="summary" hidden></div>
+          </section>
+        </div>
+
+        <aside class="side-column">
+          <section class="panel favorites" aria-labelledby="favorites-title">
+            <div class="panel-head"><h2 id="favorites-title">Mis circuitos</h2><button class="quiet compact" type="button" data-search>Buscar</button></div>
+            <p id="favorites-empty" class="empty">Guarda los circuitos que quieras consultar seguido, como casa o trabajo.</p>
+            <ul id="favorites"></ul>
+          </section>
+          <section class="panel" aria-labelledby="notices-title">
+            <div class="panel-head"><h2 id="notices-title">Avisos del circuito</h2></div>
+            <p id="notices-empty" class="empty">Los cambios reportados aparecerán aquí.</p>
+            <ul id="notices" class="notice-list"></ul>
+            <a class="inline-link" href="https://t.me/EmpresaElectricaDeLaHabana" target="_blank" rel="noopener">Canal de la Empresa Eléctrica</a>
+          </section>
+        </aside>
+      </div>
+    </section>
+
+    <section data-view="mapa" id="mapa" aria-labelledby="map-title" hidden>
+      <div class="section-head"><div><p class="eyebrow">La Habana</p><h1 id="map-title">Mapa de circuitos</h1></div><button id="locate" class="quiet" type="button">Mi ubicación</button></div>
+      <div class="panel map-panel">
+        <div class="map-toolbar">
+          <label for="municipality">Municipio</label>
+          <select id="municipality"><option value="">Toda La Habana</option></select>
+        </div>
+        <canvas id="map" aria-label="Mapa de estados por circuito" role="img"></canvas>
+        <p id="map-message" role="status"></p>
+        <div class="legend"><span><i class="on"></i> Con luz</span><span><i class="off"></i> Sin luz</span><span><i class="unknown"></i> Sin datos</span></div>
+        <div id="map-selection" class="map-selection" hidden></div>
+        <div class="map-credits">Límites estimados de <a href="https://hl.dmcaribe.com/" target="_blank" rel="noopener">¿Hay Luz?</a> · © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></div>
+      </div>
+      <section class="panel map-list"><div class="panel-head"><h2>Circuitos</h2><button class="quiet compact" type="button" data-search>Buscar</button></div><ul id="map-list"></ul></section>
+    </section>
+
+    <section data-view="solar" id="solar" aria-labelledby="solar-title" hidden>
+      <div class="section-head"><div><p class="eyebrow">La Habana</p><h1 id="solar-title">Pronóstico solar</h1></div></div>
+      <div class="panel solar-panel">
+        <h2>Radiación solar</h2>
+        <p id="solar-status" role="status">Consultando Open-Meteo…</p>
+        <div id="solar-days" class="solar-days"></div>
+        <canvas id="solar-chart" aria-label="Gráfico por hora de radiación solar para hoy y mañana" role="img"></canvas>
+        <form id="solar-form" class="solar-form">
+          <label>Paneles <input type="number" id="panel-count" min="1" max="100" value="4" required inputmode="numeric"></label>
+          <label>Vatios por panel <input type="number" id="panel-watts" min="50" max="900" value="500" required inputmode="numeric"></label>
+        </form>
+        <p class="empty">El cálculo de producción usa un rendimiento de referencia del 80 %. La producción real depende de la orientación y las sombras.</p>
+        <a class="inline-link" href="https://open-meteo.com/" target="_blank" rel="noopener">Datos de Open-Meteo</a>
+      </div>
+    </section>
+    <footer>
+      <span>Proyecto independiente · <a href="https://hl.dmcaribe.com/" target="_blank" rel="noopener">App Android de referencia</a></span>
+      <a href="tel:18888">Averías · 18888</a>
+    </footer>
+  </main>
+
+  <dialog id="search-dialog" aria-labelledby="search-title">
+    <div class="dialog-head"><h2 id="search-title">Buscar circuito</h2><button class="quiet compact" id="close-search" type="button">Cerrar</button></div>
+    <label for="search-input">Código, municipio, calle o reparto</label>
+    <input id="search-input" type="search" placeholder="Ej. L317 o Calle 41" autocomplete="off" enterkeyhint="search" maxlength="80">
+    <p class="empty" id="search-note" role="status"></p>
+    <ul id="results"></ul>
+  </dialog>
+  <dialog id="name-dialog" aria-labelledby="name-title">
+    <form id="name-form">
+      <div class="dialog-head"><h2 id="name-title">Guardar circuito</h2><button class="quiet compact" id="close-name" type="button">Cancelar</button></div>
+      <label for="name-input">Nombre opcional</label>
+      <input id="name-input" placeholder="Ej. Casa" autocomplete="off" maxlength="32">
+      <button class="primary" type="submit">Guardar circuito</button>
+      <button class="quiet" id="remove-favorite" type="button" hidden>Quitar favorito</button>
+    </form>
+  </dialog>
+  <noscript><p class="empty">Activa JavaScript para consultar el estado de los circuitos.</p></noscript>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{
+  "name": "luz-habana",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node src/build.mjs",
+    "start": "node src/dev.mjs"
+  },
+  "engines": {"node": ">=22"}
+}

@@ -1,0 +1,15 @@
+{
+  "id": "/",
+  "name": "Luz Habana",
+  "short_name": "Luz Habana",
+  "lang": "es-CU",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#10191d",
+  "theme_color": "#10191d",
+  "icons": [
+    {"src": "/icon-192.png", "type": "image/png", "sizes": "192x192", "purpose": "any"},
+    {"src": "/icon-512.png", "type": "image/png", "sizes": "512x512", "purpose": "any maskable"}
+  ]
+}
