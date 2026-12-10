@@ -1,4 +1,12 @@
-const MAP_COLORS = { on: '#65dec0', off: '#ff9e93', unknown: '#657982' };
+function colors() {
+  const palette = getComputedStyle(document.documentElement);
+  const token = name => palette.getPropertyValue(name).trim();
+  return {
+    on: token('--chart-on'), off: token('--chart-off'), unknown: token('--chart-unknown'),
+    grid: token('--chart-grid'), outline: token('--map-outline'), accent: token('--primary'),
+    text: token('--text-muted'), background: token('--map-bg'),
+  };
+}
 const HAVANA = [-82.56, 22.91, -82.08, 23.21];
 
 function polygons(shape) {
@@ -63,7 +71,10 @@ export function drawMap(canvas, features, status, selected, marker, zoom) {
   const yStart = (height - (north - south) * scale) / 2;
   const toCanvas = ([lon, lat]) => [xStart + (lon - west) * scale * flat, yStart + (north - lat) * scale];
 
-  ctx.strokeStyle = '#26383f';
+  const color = colors();
+  ctx.fillStyle = color.background;
+  ctx.fillRect(0, 0, width, height);
+  ctx.strokeStyle = color.grid;
   ctx.lineWidth = 1;
   ctx.beginPath();
   for (let x = width / 2 % 30; x < width; x += 30) {
@@ -94,17 +105,17 @@ export function drawMap(canvas, features, status, selected, marker, zoom) {
   for (const item of features) {
     if (!item.shape) continue;
     const path = pathFor(item.shape);
-    ctx.fillStyle = MAP_COLORS[status(item.code)];
+    ctx.fillStyle = color[status(item.code)];
     ctx.globalAlpha = .65;
     ctx.fill(path, 'evenodd');
     ctx.globalAlpha = 1;
-    ctx.strokeStyle = '#101d22';
+    ctx.strokeStyle = color.outline;
     ctx.lineWidth = .55;
     ctx.stroke(path);
   }
   const active = features.find(item => item.code === selected);
   if (active?.shape) {
-    ctx.strokeStyle = '#ffcc6d';
+    ctx.strokeStyle = color.accent;
     ctx.lineWidth = 2.3;
     ctx.stroke(pathFor(active.shape));
   }
@@ -112,8 +123,8 @@ export function drawMap(canvas, features, status, selected, marker, zoom) {
     const [x, y] = toCanvas(marker);
     ctx.beginPath();
     ctx.arc(x, y, 6, 0, 2 * Math.PI);
-    ctx.fillStyle = '#73a8ff';
-    ctx.strokeStyle = '#f3f6f0';
+    ctx.fillStyle = color.accent;
+    ctx.strokeStyle = color.outline;
     ctx.lineWidth = 2;
     ctx.fill();
     ctx.stroke();
@@ -131,7 +142,8 @@ export function drawSolar(canvas, days) {
   const maximum = Math.max(100, ...days.flat().filter(Number.isFinite));
   const x = hour => left + (right - left) * hour / 24;
   const y = value => bottom - (bottom - 12) * value / maximum;
-  ctx.strokeStyle = '#314148';
+  const color = colors();
+  ctx.strokeStyle = color.grid;
   for (let row = 0; row < 4; row++) {
     const line = y(maximum * row / 3);
     ctx.beginPath();
@@ -140,7 +152,7 @@ export function drawSolar(canvas, days) {
     ctx.stroke();
   }
   for (const [index, values] of days.entries()) {
-    ctx.strokeStyle = index === 0 ? '#ffcc6d' : '#65dec0';
+    ctx.strokeStyle = index === 0 ? color.accent : color.text;
     ctx.lineWidth = 2;
     ctx.setLineDash(index === 0 ? [] : [5, 4]);
     ctx.beginPath();
@@ -152,7 +164,7 @@ export function drawSolar(canvas, days) {
     ctx.stroke();
   }
   ctx.setLineDash([]);
-  ctx.fillStyle = '#aebcb9';
+  ctx.fillStyle = color.text;
   ctx.font = '13px system-ui';
   ctx.textAlign = 'center';
   for (const hour of [0,6,12,18,24]) ctx.fillText(String(hour), x(hour), height - 7);

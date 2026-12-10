@@ -1,22 +1,31 @@
 # Luz Habana
 
-Web instalable para consultar el último estado reportado de los circuitos de La Habana. Incluye historial de 24 horas y siete días, favoritos locales, mapa por municipio y ubicación, avisos con enlaces a la fuente y pronóstico solar.
+Web instalable para consultar el estado reportado de los circuitos eléctricos de La Habana. Incluye historial de 24 horas y siete días, favoritos, mapa por municipio y ubicación y pronóstico solar.
 
-## Abrir en iPhone
+## Usar en iPhone
 
-Abre la dirección HTTPS en Safari y elige **Compartir → Añadir a pantalla de inicio**. Si aparece **Abrir como app web**, déjalo activado. Los favoritos y el último historial recibido se guardan en el dispositivo. La app consulta avisos nuevos mientras está abierta.
+Abre [Luz Habana](https://luzhabana.erne95dev.dpdns.org/) en Safari y elige **Compartir → Añadir a pantalla de inicio**. Si aparece **Abrir como app web**, déjalo activado. Tras la primera carga, puedes abrir la app y consultar los datos descargados sin conexión.
 
-## Ejecutar desde el código fuente
+Los favoritos, el historial, el mapa y la configuración solar se guardan en IndexedDB en el navegador. Safari administra ese almacenamiento y puede eliminarlo. La ubicación se usa en el dispositivo para buscar el circuito. Cada navegador o dominio tiene su propio almacenamiento.
 
-Con Node.js 22 o posterior:
+## Ejecutar localmente
+
+Con Node.js 22 y npm:
 
 ```sh
+npm ci
 npm start
 ```
 
-La app se abre en `http://localhost:4173`. Para probarla desde otro equipo en la misma red, ejecuta `LUZ_HABANA_HOST=0.0.0.0 npm start` y usa la dirección de red impresa. Para instalarla en iPhone y activar la geolocalización, usa el sitio HTTPS publicado.
+`npm start` exporta la web estática con Expo Router, genera el service worker y abre `http://localhost:4173`. `npm run serve` sirve una compilación ya generada. `npm run typecheck` y `npm test` verifican tipos y lógica de avisos.
 
-`npm run build` genera el módulo Worker en `dist/server/index.js`. El proceso local y el despliegue usan el mismo Worker. Los únicos servicios externos que consulta son los orígenes públicos de ¿Hay Luz? y Open-Meteo.
+El diseño se basa en el `docs/DESIGN.md` de Contalismo, revisión `0fec7f0`. El proyecto implementa sus tokens Clean UI con NativeWind, Lucide y Plus Jakarta Sans.
+
+## Desplegar
+
+`npm run build` genera `dist/`. El `deploy/Dockerfile` empaqueta esa carpeta y el servidor. El archivo Compose conecta el servicio a la red `edge` y `deploy/luz-habana.caddy` define el host HTTPS. Usa una etiqueta de imagen de la revisión que despliegues mediante `LUZ_HABANA_IMAGE`.
+
+El contenedor sirve los archivos estáticos y reenvía el feed y el catálogo del mismo origen a ¿Hay Luz? mediante solicitudes de lectura. El contenedor no tiene base de datos, volúmenes de datos ni caché de avisos. El navegador consulta Open-Meteo directamente con las coordenadas fijas de La Habana.
 
 ## Ingeniería inversa de HayLuz v17.5.0
 

@@ -1,0 +1,18 @@
+{
+  "expo": {
+    "name": "Luz Habana",
+    "slug": "luz-habana",
+    "version": "2.0.0",
+    "scheme": "luzhabana",
+    "web": {
+      "output": "static",
+      "favicon": "./public/icon-192.png",
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font"
+    ],
+    "userInterfaceStyle": "automatic"
+  }
+}
