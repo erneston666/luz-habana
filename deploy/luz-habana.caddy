@@ -1,0 +1,4 @@
+luzhabana.erne95dev.dpdns.org {
+  encode zstd gzip
+  reverse_proxy luz-habana-web:4173
+}
